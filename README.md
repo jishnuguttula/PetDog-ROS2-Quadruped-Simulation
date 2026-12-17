@@ -19,7 +19,9 @@ the simulated joint angles into servo commands for a Raspberry Pi.
 > [justyx404/spot_gazebo_ros2](https://github.com/justyx404/spot_gazebo_ros2)
 > (Apache-2.0). The controller is
 > [CHAMP](https://github.com/chvmp/champ) (BSD-3-Clause). The table below
-> shows which parts are my own work.
+> shows which parts are my own work. My changes to the upstream files are
+> also on the `petdog` branch of my fork,
+> [jishnuguttula/spot_gazebo_ros2](https://github.com/jishnuguttula/spot_gazebo_ros2/tree/petdog).
 
 ---
 
@@ -52,6 +54,12 @@ LiDAR odometry and planners (DLO, FAST-LIO, FAR planner). I did not use or
 test them here, and they need packages this workspace does not include.
 
 ## My contributions vs. upstream
+
+My changes to upstream files (the rows marked **Fix in**, **Change in**
+and **New** below) are also kept as commits on the `petdog` branch of my
+fork, [jishnuguttula/spot_gazebo_ros2](https://github.com/jishnuguttula/spot_gazebo_ros2/tree/petdog),
+where you can
+[compare them with upstream](https://github.com/jishnuguttula/spot_gazebo_ros2/compare/champ...petdog).
 
 | Part | Author | Notes |
 |---|---|---|
