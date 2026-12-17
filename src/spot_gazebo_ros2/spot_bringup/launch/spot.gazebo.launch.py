@@ -64,6 +64,12 @@ def generate_launch_description():
     pkg_spot_description = get_package_share_directory('spot_description')
     sdf_file = os.path.join(pkg_spot_description, 'models', 'spot', 'model.sdf')
     with open(sdf_file, 'r') as infp: robot_desc = infp.read()
+    # model.sdf uses mesh URIs relative to the model folder (<uri>meshes/...</uri>) so that
+    # Gazebo can spawn it with `ros_gz_sim create -file`. RViz cannot resolve relative paths,
+    # so the ROS-side robot_description gets package:// URIs instead. The SDF file itself
+    # and the robot spawned in Gazebo are unchanged.
+    robot_desc = robot_desc.replace(
+        '<uri>meshes/', '<uri>package://spot_description/models/spot/meshes/')
     robot_state_publisher = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',

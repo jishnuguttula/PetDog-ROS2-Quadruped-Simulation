@@ -58,11 +58,12 @@ test them here, and they need packages this workspace does not include.
 | **Fix in** `champ/include/champ/leg_controller/phase_generator.h` | **Me** | Added a stance-phase branch for negative leg-clock values (see below) |
 | **Change in** `spot_description/models/spot/model.sdf` | **Me** | Mesh URIs changed from `package://…/meshes/…` to relative `meshes/…`, so the model loads with `ros_gz_sim create -file` |
 | **New** `spot_gazebo/worlds/petdog_test.sdf` | **Me** | Flat ground-plane test world |
+| **Change in** `spot_bringup/launch/spot.gazebo.launch.py` | **Me** | Rewrites the relative mesh URIs to `package://spot_description/...` for `robot_description` only, so RViz can load the meshes while Gazebo still spawns the unchanged SDF |
 | `scripts/sim_tests/` | **Me** | Odometry-based speed, turn, idle and full-sequence test nodes |
 | `scripts/sim_to_hw/` | **Me** | Joint mapping from simulation to hardware, ROS relay, SSH mirror, dry-run checker |
 | `hardware/pi/` | **Me** | Raspberry Pi servo driver (PCA9685), servo config and validator, gait script, mirror receiver |
 | `src/petdog_walk/` | **Me** | Launch-only package that starts the servo driver and a gait script, or a gait in RViz |
-| `docs/rviz/petdog_lidar.rviz`, `docs/images/` | **Me** | RViz LiDAR view and README media |
+| `docs/rviz/petdog_lidar.rviz`, `docs/images/` | **Me** | RViz view (robot model, TF, LiDAR) and README media |
 
 ### The gait-phase fix
 
@@ -139,7 +140,7 @@ The scan covers −π…π, range 0.08–100 m. Odometry uses frame `/odom_spot`
 ```
 PetDog_github/
 ├── src/
-│   ├── spot_gazebo_ros2/        # upstream (Apache-2.0) + CHAMP (BSD-3), with my 3 changes listed above
+│   ├── spot_gazebo_ros2/        # upstream (Apache-2.0) + CHAMP (BSD-3), with my 4 changes listed above
 │   │   ├── spot_description/    # model.sdf / model.urdf, meshes
 │   │   ├── spot_gazebo/         # worlds (petdog_test.sdf is mine)
 │   │   ├── spot_bringup/        # spot.gazebo.launch.py, spot_bridge.yaml, pointcloud_transform, thermal_to_rgb
@@ -151,7 +152,7 @@ PetDog_github/
 ├── hardware/pi/                 # my Raspberry Pi side: servo driver, config + validator, gait, mirror receiver
 └── docs/
     ├── images/                  # screenshots used in this README
-    └── rviz/petdog_lidar.rviz   # RViz view for the LiDAR scan / point cloud / TF
+    └── rviz/petdog_lidar.rviz   # RViz view: robot model, TF, LiDAR scan and point cloud
 ```
 
 ## Prerequisites
@@ -242,6 +243,7 @@ rviz2 -d docs/rviz/petdog_lidar.rviz --ros-args -p use_sim_time:=true
 | `/clock`, `/spot/joint_states` | ✅ publishing |
 | `/spot/odometry`, `/spot/lidar/scan`, `/spot/lidar/points` | ✅ publishing once the simulation is unpaused (scan returns real ranges from obstacles) |
 | `/cmd_vel` → walking | ✅ with 0.2 m/s commanded, odometry `x` went from 0.00 m to 2.36 m |
+| RViz robot model | ✅ all meshes load (0 "Could not load resource" errors) after the launch-file URI fix |
 | Real-time factor on the test laptop (integrated graphics) | ≈ 0.2, so wall-clock topic rates are lower than nominal |
 
 <p align="center">
@@ -254,6 +256,14 @@ for this screenshot (they are not part of `petdog_test.sdf`). Right: the
 same moment in RViz (`docs/rviz/petdog_lidar.rviz`, fixed frame
 `base_link`). Red spheres are `/spot/lidar/scan`; the height-coloured points
 are `/spot/lidar/points`. The yellow rings are ground returns.*
+
+<p align="center">
+  <img src="docs/images/rviz_robot_model.png" width="620" alt="RViz: Spot robot model with meshes, TF frames and LiDAR ground returns">
+</p>
+
+*RViz (`docs/rviz/petdog_lidar.rviz`) showing the robot model with all its
+meshes loaded from `robot_description`, plus TF frames and the LiDAR's
+ground returns.*
 
 ### Recorded during development (my test log, `scripts/sim_tests`)
 
@@ -315,10 +325,6 @@ ROS messages.
   `simple_tunnel.sdf` (and the other upstream worlds), Gazebo Sim 8 can't
   resolve `package://spot_description/models/spot` in this setup and the
   world fails to load. Those worlds also download models from Gazebo Fuel.
-- **The robot model in the launch file's RViz doesn't load meshes.** My
-  change to relative mesh paths makes `ros_gz_sim create -file` work, but
-  `robot_description` now has relative paths that RViz can't resolve. TF,
-  LiDAR and odometry still display, as in the screenshot above.
 - **Gazebo starts paused.** Until you unpause, odometry and sensor topics
   don't publish (joint states and `/clock` do).
 - **Commanded speed ≠ actual speed** (about 0.127 m/s for a 0.20 m/s
