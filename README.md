@@ -27,8 +27,10 @@ the simulated joint angles into servo commands for a Raspberry Pi.
 
 - Builds a colcon workspace with the robot description, Gazebo world files,
   bridge configuration and the CHAMP controller.
-- Launches Gazebo Sim with a flat test world (`petdog_test.sdf`) and spawns
-  the robot from its SDF model.
+- Launches Gazebo Sim with my flat test world (`petdog_test.sdf`), into
+  which the robot is spawned from its SDF model, or with one of the
+  upstream worlds (tunnel, mine, substation), which include the robot
+  themselves.
 - `quadruped_controller_node` (CHAMP) turns `geometry_msgs/Twist` commands on
   `/cmd_vel` into leg trajectories with inverse kinematics. It publishes them
   on `/spot/joint_trajectory`, and `ros_gz_bridge` forwards them to Gazebo's
@@ -59,6 +61,7 @@ test them here, and they need packages this workspace does not include.
 | **Change in** `spot_description/models/spot/model.sdf` | **Me** | Mesh URIs changed from `package://…/meshes/…` to relative `meshes/…`, so the model loads with `ros_gz_sim create -file` |
 | **New** `spot_gazebo/worlds/petdog_test.sdf` | **Me** | Flat ground-plane test world |
 | **Change in** `spot_bringup/launch/spot.gazebo.launch.py` | **Me** | Rewrites the relative mesh URIs to `package://spot_description/...` for `robot_description` only, so RViz can load the meshes while Gazebo still spawns the unchanged SDF |
+| **Change in** `spot_description/hooks/*`, `spot_gazebo/hooks/*` | **Me** | Also export `GZ_SIM_RESOURCE_PATH`, the variable Gazebo Sim 8 reads (upstream only set the Ignition-era `IGN_GAZEBO_RESOURCE_PATH`), so the upstream worlds can find `package://spot_description/models/spot` |
 | `scripts/sim_tests/` | **Me** | Odometry-based speed, turn, idle and full-sequence test nodes |
 | `scripts/sim_to_hw/` | **Me** | Joint mapping from simulation to hardware, ROS relay, SSH mirror, dry-run checker |
 | `hardware/pi/` | **Me** | Raspberry Pi servo driver (PCA9685), servo config and validator, gait script, mirror receiver |
@@ -140,7 +143,7 @@ The scan covers −π…π, range 0.08–100 m. Odometry uses frame `/odom_spot`
 ```
 PetDog_github/
 ├── src/
-│   ├── spot_gazebo_ros2/        # upstream (Apache-2.0) + CHAMP (BSD-3), with my 4 changes listed above
+│   ├── spot_gazebo_ros2/        # upstream (Apache-2.0) + CHAMP (BSD-3), with my 5 changes listed above
 │   │   ├── spot_description/    # model.sdf / model.urdf, meshes
 │   │   ├── spot_gazebo/         # worlds (petdog_test.sdf is mine)
 │   │   ├── spot_bringup/        # spot.gazebo.launch.py, spot_bridge.yaml, pointcloud_transform, thermal_to_rgb
@@ -181,6 +184,18 @@ source install/setup.bash
 
 ## Run
 
+There are two ways to start the simulation:
+
+- **Option A: my flat test world** (`petdog_test.sdf`, light, recommended).
+  Start the world, then spawn the robot in a second terminal.
+- **Option B: an upstream world** (`simple_tunnel.sdf` is the default;
+  `edgar_mine.sdf` and `electrical_substation.sdf` also work). These worlds
+  already include the robot, so there is no spawn step. They are much
+  heavier, and the tunnel and substation download models from
+  [Gazebo Fuel](https://app.gazebosim.org) the first time (internet needed).
+
+### Option A: `petdog_test` world
+
 **Terminal 1: Gazebo world, bridge, CHAMP controller, robot_state_publisher**
 
 ```bash
@@ -197,7 +212,22 @@ ros2 run ros_gz_sim create -world petdog_test \
   -name spot -x 0 -y 0 -z 0.5
 ```
 
-Gazebo starts **paused**. Press ▶ in the Gazebo window, or run:
+### Option B: an upstream world
+
+```bash
+source /opt/ros/jazzy/setup.bash && source install/setup.bash
+ros2 launch spot_bringup spot.gazebo.launch.py                              # simple_tunnel (default)
+ros2 launch spot_bringup spot.gazebo.launch.py world_file:=edgar_mine.sdf    # or the mine
+ros2 launch spot_bringup spot.gazebo.launch.py world_file:=electrical_substation.sdf
+```
+
+Add `rviz:=true` to any of these to open RViz as well.
+
+### Unpause
+
+Gazebo starts **paused**. Press ▶ in the Gazebo window, or call the world
+control service. The world name is the `<world name=…>` in the SDF:
+`petdog_test`, `simple_tunnel`, `edgar_mine` or `electrical_substation_v3`.
 
 ```bash
 gz service -s /world/petdog_test/control --reqtype gz.msgs.WorldControl \
@@ -244,6 +274,8 @@ rviz2 -d docs/rviz/petdog_lidar.rviz --ros-args -p use_sim_time:=true
 | `/spot/odometry`, `/spot/lidar/scan`, `/spot/lidar/points` | ✅ publishing once the simulation is unpaused (scan returns real ranges from obstacles) |
 | `/cmd_vel` → walking | ✅ with 0.2 m/s commanded, odometry `x` went from 0.00 m to 2.36 m |
 | RViz robot model | ✅ all meshes load (0 "Could not load resource" errors) after the launch-file URI fix |
+| Upstream worlds, launched from a clean shell (only ROS + workspace sourced) | ✅ `simple_tunnel` (default), `edgar_mine`, `electrical_substation`: no Gazebo errors, robot present, joint states / odometry / LiDAR scan publishing after unpause |
+| Walking in `simple_tunnel` | ✅ with 0.2 m/s commanded, the robot moved 0.81 m along its heading; the LiDAR scan returned tunnel walls out to 74 m |
 | Real-time factor on the test laptop (integrated graphics) | ≈ 0.2, so wall-clock topic rates are lower than nominal |
 
 <p align="center">
@@ -264,6 +296,13 @@ are `/spot/lidar/points`. The yellow rings are ground returns.*
 *RViz (`docs/rviz/petdog_lidar.rviz`) showing the robot model with all its
 meshes loaded from `robot_description`, plus TF frames and the LiDAR's
 ground returns.*
+
+<p align="center">
+  <img src="docs/images/gazebo_simple_tunnel.png" width="560" alt="Spot robot inside the simple_tunnel world in Gazebo">
+</p>
+
+*The robot in the default `simple_tunnel` world (screenshot brightened;
+the tunnel is dark).*
 
 ### Recorded during development (my test log, `scripts/sim_tests`)
 
@@ -321,10 +360,11 @@ ROS messages.
 
 ## Limitations
 
-- **Only the `petdog_test` workflow was checked.** With the default
-  `simple_tunnel.sdf` (and the other upstream worlds), Gazebo Sim 8 can't
-  resolve `package://spot_description/models/spot` in this setup and the
-  world fails to load. Those worlds also download models from Gazebo Fuel.
+- **The upstream worlds are heavy.** The tunnel and substation need
+  Gazebo Fuel models (downloaded once, then cached). On the test laptop, the
+  first `electrical_substation` launch had the Gazebo server exit during
+  start-up; the second launch worked. The walking measurements in this
+  README come from `petdog_test`.
 - **Gazebo starts paused.** Until you unpause, odometry and sensor topics
   don't publish (joint states and `/clock` do).
 - **Commanded speed ≠ actual speed** (about 0.127 m/s for a 0.20 m/s

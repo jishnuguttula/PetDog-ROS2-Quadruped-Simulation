@@ -25,3 +25,5 @@ Local modifications to third-party files (see README "My contributions"):
 * spot_gazebo/worlds/petdog_test.sdf — new flat test world.
 * spot_bringup/launch/spot.gazebo.launch.py — robot_description gets package://
   mesh URIs (rewritten from the relative ones) so RViz can load the meshes.
+* spot_description/hooks/*, spot_gazebo/hooks/* — also export GZ_SIM_RESOURCE_PATH
+  (Gazebo Sim 8) next to the Ignition-era IGN_GAZEBO_RESOURCE_PATH.

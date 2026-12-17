@@ -1,2 +1,4 @@
 ament_prepend_unique_value IGN_GAZEBO_RESOURCE_PATH "$AMENT_CURRENT_PREFIX/share/@PROJECT_NAME@/worlds"
 ament_prepend_unique_value IGN_GAZEBO_PLUGIN_PATH "$AMENT_CURRENT_PREFIX/lib/@PROJECT_NAME@"
+# Gazebo Sim 8 (Harmonic) reads GZ_SIM_RESOURCE_PATH
+ament_prepend_unique_value GZ_SIM_RESOURCE_PATH "$AMENT_CURRENT_PREFIX/share/@PROJECT_NAME@/worlds"
