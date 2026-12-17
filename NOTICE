@@ -1,0 +1,25 @@
+PetDog – ROS 2 Quadruped Simulation
+Copyright 2026 Jishnu Guttula
+
+Original code in this repository (scripts/, hardware/, src/petdog_walk/,
+docs/) is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository includes third-party code, redistributed under its original
+licenses:
+
+* spot_gazebo_ros2 (src/spot_gazebo_ros2/: spot_description, spot_gazebo,
+  spot_bringup, and the ROS 2 port of the CHAMP packages)
+  Copyright Yixiang Gao — https://github.com/g1y5x3/spot_gazebo_ros2
+  Apache License 2.0 (src/spot_gazebo_ros2/LICENSE)
+
+* CHAMP quadruped controller (src/spot_gazebo_ros2/champ, champ_base,
+  champ_config, champ_msgs)
+  Copyright Juan Miguel Jimeno — https://github.com/chvmp/champ
+  BSD 3-Clause License (src/spot_gazebo_ros2/champ/include/champ/LICENSE)
+
+Local modifications to third-party files (see README "My contributions"):
+* champ/include/champ/leg_controller/phase_generator.h — added a stance-phase
+  branch for negative leg-clock values.
+* spot_description/models/spot/model.sdf — mesh URIs changed from
+  package://spot_description/models/spot/meshes/... to relative meshes/...
+* spot_gazebo/worlds/petdog_test.sdf — new flat test world.

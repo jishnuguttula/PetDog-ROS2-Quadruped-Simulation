@@ -1,0 +1,24 @@
+# colcon workspace
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Backups, bags, recordings
+*.bak
+*.bak_*
+*.backup
+*.db3
+*.mcap
+*.bag
+rosbag2_*/
