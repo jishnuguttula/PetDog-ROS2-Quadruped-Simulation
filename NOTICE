@@ -9,7 +9,8 @@ licenses:
 
 * spot_gazebo_ros2 (src/spot_gazebo_ros2/: spot_description, spot_gazebo,
   spot_bringup, and the ROS 2 port of the CHAMP packages)
-  Copyright Yixiang Gao — https://github.com/g1y5x3/spot_gazebo_ros2
+  Copyright Yixiang Gao — https://github.com/justyx404/spot_gazebo_ros2
+  (GitHub account formerly named g1y5x3)
   Apache License 2.0 (src/spot_gazebo_ros2/LICENSE)
 
 * CHAMP quadruped controller (src/spot_gazebo_ros2/champ, champ_base,

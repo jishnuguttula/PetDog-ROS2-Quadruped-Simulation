@@ -3,7 +3,7 @@
 **ROS 2 Jazzy · Gazebo Sim 8 (Harmonic) · CHAMP · Python · SDF/URDF**
 
 A ROS 2 workspace that simulates a 12-DOF quadruped (the Spot model from
-[`spot_gazebo_ros2`](https://github.com/g1y5x3/spot_gazebo_ros2)) in Gazebo
+[`spot_gazebo_ros2`](https://github.com/justyx404/spot_gazebo_ros2)) in Gazebo
 Sim. The robot is driven with `/cmd_vel` through the CHAMP quadruped
 controller. Joint states, odometry and LiDAR data are bridged into ROS 2.
 I use this simulation as the reference for **PetDog**, my own servo-driven
@@ -16,7 +16,7 @@ the simulated joint angles into servo commands for a Raspberry Pi.
 
 > **Credit:** the robot model, Gazebo worlds, bridge configuration and the
 > ROS 2 port of CHAMP come from
-> [g1y5x3/spot_gazebo_ros2](https://github.com/g1y5x3/spot_gazebo_ros2)
+> [justyx404/spot_gazebo_ros2](https://github.com/justyx404/spot_gazebo_ros2)
 > (Apache-2.0). The controller is
 > [CHAMP](https://github.com/chvmp/champ) (BSD-3-Clause). The table below
 > shows which parts are my own work.
@@ -382,7 +382,7 @@ ROS messages.
 
 ## Credits and licenses
 
-- [spot_gazebo_ros2](https://github.com/g1y5x3/spot_gazebo_ros2) by
+- [spot_gazebo_ros2](https://github.com/justyx404/spot_gazebo_ros2) by
   Yixiang Gao: Apache License 2.0 (`src/spot_gazebo_ros2/LICENSE`)
 - [CHAMP](https://github.com/chvmp/champ) by Juan Miguel Jimeno:
   BSD 3-Clause (`src/spot_gazebo_ros2/champ/include/champ/LICENSE`)
